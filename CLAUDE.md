@@ -1,0 +1,17 @@
+# Sparrow
+
+Sparrow downloads movies and TV shows through torrents.
+
+## Goals
+
+1. **Learn industry-grade Haskell.** The project exists mainly so the author can learn how Haskell is written in production. Choosing the idiomatic, production-quality approach matters more than shipping fast.
+2. **Build a tool the author actually uses.** Sparrow replaces a manual workflow, so it has to be reliable and pleasant to run every day.
+
+## How to work in this repo
+
+- **Teach while building.** When you introduce a Haskell concept, library or pattern for the first time (a monad transformer, a type class, an effect approach, a GHC extension), explain what it is, why it fits here and which alternatives exist. Recommend one alternative, and let the author choose before committing to it.
+- **Use the de-facto standard libraries** for database access, HTTP servers and clients, CLI parsing, configuration and logging. Prefer what experienced Haskell teams use in production over niche or experimental libraries. When the ecosystem has several common choices, lay them out with their trade-offs.
+- **Functional core, imperative shell.** Domain logic is pure and lives apart from IO. Feed scraping, the database, the filesystem and the Deluge client stay at the edges and hand typed values to the core.
+- **Make illegal states unrepresentable.** Parse config, feed entries and user input into precise types at the boundary. Code past the boundary trusts those types.
+- **cabal owns the package, devenv owns the environment.** Builds, Hackage dependencies and test suites live in the cabal files, which never assume devenv. devenv provides the toolchain, system libraries and services (Deluge), and adds tasks only for workflows that combine them, such as integration tests through `devenv test`. Plain cabal commands are never wrapped in devenv scripts.
+- **Test with the standard tooling.** Pure core logic gets unit and property tests; the shell gets integration tests against the devenv services.
