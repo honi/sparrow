@@ -10,7 +10,7 @@ db = "./db.sqlite3"
 movies = "./movies"
 tv-shows = "./tv-shows"
 
-[cron]
+[loop]
 interval = 60
 
 [quality]
@@ -25,17 +25,21 @@ host = "localhost"
 port = 8112
 ```
 
-## Cron
+## Loop
 
-Name TBD. The cron function is executed periodically and checks the feeds to find new tv show episodes and movies from the download queue.
+```bash
+sparrow loop
+```
+
+Runs until stopped. Every interval, it checks the feeds to find new tv show episodes and movies from the download queue.
 
 ## Library
 
 The library database is the source of truth.
-There's a command to reconcile the db with the filesystem. Useful to seed the library from existing files or to fix issues if they diverged.
+The `storage-sync` command syncs the db with the filesystem. Useful to seed the library from existing files or to fix issues if they diverged.
 
 TV shows are tracked in the library, so we know which new episodes or repacks to download.
-Movies are first added to a download queue and then searched on the next cron execution.
+Movies are first added to a download queue and then searched on the next loop iteration.
 
 ## Development
 
@@ -47,13 +51,16 @@ Use cabal for the project setup.
 
 ## Deployment
 
-TBD.
+Runs on a Proxmox instance with a compose file of three services: Deluge, `sparrow web-ui` and `sparrow loop`.
+
+- The web UI and the loop share the SQLite database through one volume on the same host, never a network share. Sparrow opens the database in WAL mode with a busy timeout so both processes can write.
+- Deluge, the web UI and the loop mount the `movies` and `tv-shows` volumes at the same paths, so the paths Sparrow sends to Deluge match.
 
 ## CLI
 
 ```bash
 sparrow doctor    # Validates config and other healthchecks.
-sparrow reconcile # Syncs the library and the storage both ways.
+sparrow storage-sync # Syncs the library and the storage both ways.
 sparrow add-tv-show <name> [--backfill] # Adds a new TV show and start downloading future episodes. With --backfill we also download all past episodes.
 sparrow add-movie <name> # Adds the movie to the download queue.
 ```
