@@ -21,6 +21,8 @@ common warnings
 common language
   default-language: GHC2024
   default-extensions:
+    DuplicateRecordFields
+    OverloadedRecordDot
     OverloadedStrings
 
 -- The functional core: pure domain logic. Its dependencies stay free of IO
@@ -31,10 +33,14 @@ library core
     language
 
   hs-source-dirs: core
-  exposed-modules: Sparrow.Core.Greeting
+  exposed-modules:
+    Sparrow.Core.Config
+    Sparrow.Core.Greeting
+
   build-depends:
     base ^>=4.21,
     text ^>=2.1,
+    time ^>=1.14,
 
 -- The imperative shell: everything that talks to the outside world.
 library
@@ -77,7 +83,10 @@ test-suite core-test
   type: exitcode-stdio-1.0
   hs-source-dirs: core-test
   main-is: Main.hs
-  other-modules: Sparrow.Core.GreetingSpec
+  other-modules:
+    Sparrow.Core.ConfigSpec
+    Sparrow.Core.GreetingSpec
+
   build-tool-depends: hspec-discover:hspec-discover ^>=2.11
   build-depends:
     base ^>=4.21,

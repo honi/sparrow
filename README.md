@@ -12,9 +12,7 @@ tv-shows = "./tv-shows"
 
 [loop]
 interval = 60
-
-[quality]
-video = 1080p
+quality = "1080p"
 
 [feed]
 # TBD
