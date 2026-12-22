@@ -1,0 +1,85 @@
+cabal-version: 3.12
+name: sparrow
+version: 0.1.0.0
+synopsis: Downloads movies and TV shows through torrents.
+license: NONE
+build-type: Simple
+
+common warnings
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wmissing-deriving-strategies
+    -Wmissing-export-lists
+    -Wpartial-fields
+    -Wredundant-constraints
+    -Wunused-packages
+
+common language
+  default-language: GHC2024
+  default-extensions:
+    OverloadedStrings
+
+-- The functional core: pure domain logic. Its dependencies stay free of IO
+-- libraries (database, HTTP, filesystem) so the build enforces the boundary.
+library core
+  import:
+    warnings,
+    language
+
+  hs-source-dirs: core
+  exposed-modules: Sparrow.Core.Greeting
+  build-depends:
+    base ^>=4.21,
+    text ^>=2.1,
+
+-- The imperative shell: everything that talks to the outside world.
+library
+  import:
+    warnings,
+    language
+
+  hs-source-dirs: shell
+  exposed-modules:
+    Sparrow.Shell.CLI
+    Sparrow.Shell.WebUI
+
+  build-depends:
+    base ^>=4.21,
+    optparse-applicative ^>=0.19,
+    sparrow:core,
+    text ^>=2.1,
+
+executable sparrow
+  import:
+    warnings,
+    language
+
+  hs-source-dirs: app
+  main-is: Main.hs
+  ghc-options:
+    -threaded
+    -rtsopts
+    -with-rtsopts=-N
+
+  build-depends:
+    base ^>=4.21,
+    sparrow,
+
+test-suite core-test
+  import:
+    warnings,
+    language
+
+  type: exitcode-stdio-1.0
+  hs-source-dirs: core-test
+  main-is: Main.hs
+  other-modules: Sparrow.Core.GreetingSpec
+  build-tool-depends: hspec-discover:hspec-discover ^>=2.11
+  build-depends:
+    base ^>=4.21,
+    hspec ^>=2.11,
+    sparrow:core,
