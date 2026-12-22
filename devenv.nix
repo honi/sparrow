@@ -5,8 +5,12 @@
   languages.haskell = {
     enable = true;
     stack.enable = false;
-    lsp.package = pkgs.haskell-language-server; # Avoids compiling HLS from source.
+    # Avoids compiling HLS from source.
+    lsp.package = pkgs.haskell-language-server;
   };
+
+  # HLS runs GHC's preprocessors itself, so they must be on PATH; cabal builds its own copy.
+  packages = [ pkgs.haskellPackages.hspec-discover ];
 
   git-hooks.hooks = {
     fourmolu.enable = true;
