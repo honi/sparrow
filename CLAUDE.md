@@ -16,3 +16,7 @@ Sparrow downloads movies and TV shows through torrents.
 - **Make illegal states unrepresentable.** Parse config, feed entries and user input into precise types at the boundary. Code past the boundary trusts those types.
 - **cabal owns the package, devenv owns the environment.** Builds, Hackage dependencies and test suites live in the cabal files, which never assume devenv. devenv provides the toolchain, system libraries and services (Deluge), and adds tasks only for workflows that combine them, such as integration tests through `devenv test`. Plain cabal commands are never wrapped in devenv scripts.
 - **Test with the standard tooling.** Pure core logic gets unit and property tests; the shell gets integration tests against the devenv services.
+
+## Commits
+
+- Commit directly on `main`; this repo doesn't use branches.
