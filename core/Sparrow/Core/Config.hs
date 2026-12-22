@@ -9,6 +9,10 @@ module Sparrow.Core.Config (
 ) where
 
 import Data.Time.Clock (NominalDiffTime)
+import Toml (valueAnn)
+import Toml.Schema (FromValue (..), Value' (..), failAt, parseTableFromValue, reqKey)
+
+-- Config types.
 
 data Config = Config
     { library :: Library
@@ -35,6 +39,8 @@ newtype Interval = Interval NominalDiffTime
 data Quality = Q720p | Q1080p | Q2160p
     deriving stock (Eq, Show)
 
+-- Smart constructors and getters.
+
 mkInterval :: Int -> Maybe Interval
 mkInterval n
     | n > 0 = Just (Interval (fromIntegral n))
@@ -42,3 +48,43 @@ mkInterval n
 
 intervalDuration :: Interval -> NominalDiffTime
 intervalDuration (Interval d) = d
+
+-- Decoding.
+
+instance FromValue Config where
+    fromValue =
+        parseTableFromValue
+            ( Config
+                <$> reqKey "library"
+                <*> reqKey "loop"
+            )
+
+instance FromValue Library where
+    fromValue =
+        parseTableFromValue
+            ( Library
+                <$> reqKey "db"
+                <*> reqKey "movies"
+                <*> reqKey "tv-shows"
+            )
+
+instance FromValue Loop where
+    fromValue =
+        parseTableFromValue
+            ( Loop
+                <$> reqKey "interval"
+                <*> reqKey "quality"
+            )
+
+instance FromValue Interval where
+    fromValue v = do
+        n <- fromValue v
+        case mkInterval n of
+            Just i -> pure i
+            Nothing -> failAt (valueAnn v) "interval must be positive seconds"
+
+instance FromValue Quality where
+    fromValue (Text' _ "720p") = pure Q720p
+    fromValue (Text' _ "1080p") = pure Q1080p
+    fromValue (Text' _ "2160p") = pure Q2160p
+    fromValue v = failAt (valueAnn v) "invalid quality, expected 720p, 1080p or 2160p"
