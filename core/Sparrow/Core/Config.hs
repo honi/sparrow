@@ -6,10 +6,12 @@ module Sparrow.Core.Config (
     Quality (..),
     mkInterval,
     intervalDuration,
+    decodeConfig,
 ) where
 
+import Data.Text (Text)
 import Data.Time.Clock (NominalDiffTime)
-import Toml (valueAnn)
+import Toml (Result (..), decode, valueAnn)
 import Toml.Schema (FromValue (..), Value' (..), failAt, parseTableFromValue, reqKey)
 
 -- Config types.
@@ -88,3 +90,9 @@ instance FromValue Quality where
     fromValue (Text' _ "1080p") = pure Q1080p
     fromValue (Text' _ "2160p") = pure Q2160p
     fromValue v = failAt (valueAnn v) "invalid quality, expected 720p, 1080p or 2160p"
+
+decodeConfig :: Text -> Either [String] Config
+decodeConfig toml = case decode toml of
+    Failure errors -> Left errors
+    Success [] config -> Right config
+    Success warnings _ -> Left warnings

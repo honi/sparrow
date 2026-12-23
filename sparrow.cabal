@@ -94,4 +94,3 @@ test-suite core-test
     hspec ^>=2.11,
     sparrow:core,
     text ^>=2.1,
-    toml-parser ^>=2.0,

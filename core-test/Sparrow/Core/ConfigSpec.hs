@@ -7,7 +7,6 @@ import Data.Text (Text)
 import Data.Text qualified as Text
 import Sparrow.Core.Config
 import Test.Hspec
-import Toml (Result (..), decode)
 
 spec :: Spec
 spec = do
@@ -19,23 +18,26 @@ spec = do
         it "accepts positive values" $
             (intervalDuration <$> mkInterval 60) `shouldBe` Just 60
 
-    describe "decode" $ do
+    describe "decodeConfig" $ do
         it "accepts a valid config" $
             case mkInterval 60 of
                 Nothing -> expectationFailure "60 is a valid interval"
-                Just i -> decode validToml `shouldBe` Success [] (expectedConfig i)
+                Just i -> decodeConfig validToml `shouldBe` Right (expectedConfig i)
         it "rejects a missing key" $
-            decode (Text.replace "db = \"./db.sqlite3\"" "" validToml)
-                `shouldSatisfy` failsWith "db in library"
+            decodeConfig (Text.replace "db = \"./db.sqlite3\"" "" validToml)
+                `shouldSatisfy` failsWith "missing key: db in library"
+        it "rejects an extra key" $
+            decodeConfig (Text.replace "[loop]" "[loop]\nextra-key = true" validToml)
+                `shouldSatisfy` failsWith "unexpected key: extra-key in loop"
         it "rejects a negative interval" $
-            decode (Text.replace "interval = 60" "interval = -1" validToml)
+            decodeConfig (Text.replace "interval = 60" "interval = -1" validToml)
                 `shouldSatisfy` failsWith "loop.interval"
         it "rejects an unknown quality" $
-            decode (Text.replace "quality = \"1080p\"" "quality = \"invalid\"" validToml)
+            decodeConfig (Text.replace "quality = \"1080p\"" "quality = \"invalid\"" validToml)
                 `shouldSatisfy` failsWith "loop.quality"
 
-failsWith :: String -> Result String Config -> Bool
-failsWith msg (Failure errors) = any (msg `isInfixOf`) errors
+failsWith :: String -> Either [String] Config -> Bool
+failsWith msg (Left errors) = any (msg `isInfixOf`) errors
 failsWith _ _ = False
 
 validToml :: Text
