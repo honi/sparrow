@@ -52,10 +52,12 @@ library
   hs-source-dirs: shell
   exposed-modules:
     Sparrow.Shell.CLI
+    Sparrow.Shell.Config
     Sparrow.Shell.WebUI
 
   build-depends:
     base ^>=4.21,
+    bytestring ^>=0.12,
     optparse-applicative ^>=0.19,
     sparrow:core,
     text ^>=2.1,
@@ -94,3 +96,23 @@ test-suite core-test
     hspec ^>=2.11,
     sparrow:core,
     text ^>=2.1,
+
+test-suite shell-test
+  import:
+    warnings,
+    language
+
+  type: exitcode-stdio-1.0
+  hs-source-dirs: shell-test
+  main-is: Main.hs
+  other-modules:
+    Sparrow.Shell.ConfigSpec
+
+  build-tool-depends: hspec-discover:hspec-discover ^>=2.11
+  build-depends:
+    base ^>=4.21,
+    bytestring ^>=0.12,
+    filepath ^>=1.5,
+    hspec ^>=2.11,
+    sparrow,
+    temporary ^>=1.3,

@@ -1,0 +1,8 @@
+[library]
+db = "./db.sqlite3"
+movies = "./movies"
+tv-shows = "./tv-shows"
+
+[loop]
+interval = 60
+quality = "1080p"

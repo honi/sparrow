@@ -4,24 +4,7 @@ Movies and tv shows torrent downloader.
 
 ## Configuration
 
-```toml
-[library]
-db = "./db.sqlite3"
-movies = "./movies"
-tv-shows = "./tv-shows"
-
-[loop]
-interval = 60
-quality = "1080p"
-
-[feed]
-# TBD
-# https://showrss.info: I use this and provides easy to parse tv show magnet links but doesn't have old shows.
-
-[deluge]
-host = "localhost"
-port = 8112
-```
+See `config.example.toml`.
 
 ## Loop
 
